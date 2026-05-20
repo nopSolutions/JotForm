@@ -17,7 +17,7 @@ namespace Nop.Plugin.Widgets.Jotform.Validators
             RuleFor(model => model.EmbedCode)
                 .NotEmpty()
                 .When(model => model.Enabled)
-                .WithMessage(localizationService.GetResource("Plugins.Widgets.Jotform.EmbedCode.Required"));
+                .WithMessageAwait(localizationService.GetResourceAsync("Plugins.Widgets.Jotform.EmbedCode.Required"));
         }
 
         #endregion

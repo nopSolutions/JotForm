@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Nop.Core;
 using Nop.Core.Domain.Cms;
 using Nop.Services.Cms;
@@ -47,9 +48,9 @@ namespace Nop.Plugin.Widgets.Jotform
         /// A task that represents the asynchronous operation
         /// The task result contains the widget zones
         /// </returns>
-        public IList<string> GetWidgetZones()
+        public Task<IList<string>> GetWidgetZonesAsync()
         {
-            return new List<string> { PublicWidgetZones.BodyEndHtmlTagBefore };
+            return Task.FromResult<IList<string>>(new List<string> { PublicWidgetZones.BodyEndHtmlTagBefore });
         }
 
         /// <summary>
@@ -69,14 +70,14 @@ namespace Nop.Plugin.Widgets.Jotform
         {
             return _webHelper.GetStoreLocation() + "Admin/Jotform/Configure";
         }
-
+        
         /// <summary>
         /// Install plugin
         /// </summary>
         /// <returns>A task that represents the asynchronous operation</returns>
-        public override void Install()
+        public override async Task InstallAsync()
         {
-            _settingService.SaveSetting(new JotformSettings
+            await _settingService.SaveSettingAsync(new JotformSettings
             {
                 Enabled = false,
                 EmbedCode = string.Empty
@@ -85,10 +86,10 @@ namespace Nop.Plugin.Widgets.Jotform
             if (!_widgetSettings.ActiveWidgetSystemNames.Contains(JotformDefaults.SystemName))
             {
                 _widgetSettings.ActiveWidgetSystemNames.Add(JotformDefaults.SystemName);
-                _settingService.SaveSetting(_widgetSettings);
+                await _settingService.SaveSettingAsync(_widgetSettings);
             }
 
-            _localizationService.AddPluginLocaleResource(new Dictionary<string, string>
+            await _localizationService.AddLocaleResourceAsync(new Dictionary<string, string>
             {
                 ["Plugins.Widgets.Jotform.Enabled"] = "Enabled",
                 ["Plugins.Widgets.Jotform.Enabled.Hint"] = "Check to enable Jotform AI chatbot functionality",
@@ -103,26 +104,26 @@ namespace Nop.Plugin.Widgets.Jotform
                     "</div>"
             });
 
-            base.Install();
+            await base.InstallAsync();
         }
 
         /// <summary>
         /// Uninstall plugin
         /// </summary>
         /// <returns>A task that represents the asynchronous operation</returns>
-        public override void Uninstall()
+        public override async Task UninstallAsync()
         {
-            _settingService.DeleteSetting<JotformSettings>();
+            await _settingService.DeleteSettingAsync<JotformSettings>();
 
             if (_widgetSettings.ActiveWidgetSystemNames.Contains(JotformDefaults.SystemName))
             {
                 _widgetSettings.ActiveWidgetSystemNames.Remove(JotformDefaults.SystemName);
-                _settingService.SaveSetting(_widgetSettings);
+                await _settingService.SaveSettingAsync(_widgetSettings);
             }
 
-            _localizationService.DeletePluginLocaleResources("Plugins.Widgets.Jotform");
+            await _localizationService.DeleteLocaleResourcesAsync("Plugins.Widgets.Jotform");
 
-            base.Uninstall();
+            await base.UninstallAsync();
         }
 
         #endregion
@@ -133,7 +134,7 @@ namespace Nop.Plugin.Widgets.Jotform
         /// Gets a value indicating whether to hide this plugin on the widget list page in the admin area
         /// </summary>
         public bool HideInWidgetList => false;
-
+        
         #endregion
     }
 }

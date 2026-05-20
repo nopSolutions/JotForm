@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Plugin.Widgets.Jotform.Models;
 using Nop.Services.Configuration;
@@ -45,14 +46,14 @@ namespace Nop.Plugin.Widgets.Jotform.Controllers
 
         #region Methods
 
-        public IActionResult Configure()
+        public async Task<IActionResult> Configure()
         {
-            if (!_permissionService.Authorize(StandardPermissionProvider.ManageWidgets))
+            if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
                 return AccessDeniedView();
 
             //load settings for a chosen store scope
-            var store = _storeContext.ActiveStoreScopeConfiguration;
-            var jotformSettings = _settingService.LoadSetting<JotformSettings>(store);
+            var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
+            var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
 
             var model = new ConfigurationModel
             {
@@ -62,34 +63,34 @@ namespace Nop.Plugin.Widgets.Jotform.Controllers
 
             if (store > 0)
             {
-                model.Enabled_OverrideForStore = _settingService.SettingExists(jotformSettings, x => x.Enabled, store);
-                model.EmbedCode_OverrideForStore = _settingService.SettingExists(jotformSettings, x => x.EmbedCode, store);
+                model.Enabled_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.Enabled, store);
+                model.EmbedCode_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.EmbedCode, store);
             }
 
             return View("~/Plugins/Widgets.Jotform/Views/Configure.cshtml", model);
         }
 
         [HttpPost]
-        public IActionResult Configure(ConfigurationModel model)
+        public async Task<IActionResult> Configure(ConfigurationModel model)
         {
-            if (!_permissionService.Authorize(StandardPermissionProvider.ManageWidgets))
+            if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
                 return AccessDeniedView();
 
             if (!ModelState.IsValid)
-                return Configure();
+                return await Configure();
 
-            var store = _storeContext.ActiveStoreScopeConfiguration;
-            var jotformSettings = _settingService.LoadSetting<JotformSettings>(store);
+            var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
+            var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
             jotformSettings.EmbedCode = model.EmbedCode;
             jotformSettings.Enabled = model.Enabled;
 
-            _settingService.SaveSettingOverridablePerStore(jotformSettings, x => x.Enabled, model.Enabled_OverrideForStore, store, false);
-            _settingService.SaveSettingOverridablePerStore(jotformSettings, x => x.EmbedCode, model.EmbedCode_OverrideForStore, store, false);
-            _settingService.ClearCache();
+            await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.Enabled, model.Enabled_OverrideForStore, store, false);
+            await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.EmbedCode, model.EmbedCode_OverrideForStore, store, false);
+            await _settingService.ClearCacheAsync();
 
-            _notificationService.SuccessNotification(_localizationService.GetResource("Admin.Plugins.Saved"));
+            _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Plugins.Saved"));
 
-            return Configure();
+            return await Configure();
         }
 
         #endregion
