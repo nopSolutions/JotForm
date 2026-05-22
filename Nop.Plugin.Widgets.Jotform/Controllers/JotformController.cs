@@ -9,89 +9,88 @@ using Nop.Web.Framework;
 using Nop.Web.Framework.Controllers;
 using Nop.Web.Framework.Mvc.Filters;
 
-namespace Nop.Plugin.Widgets.Jotform.Controllers
+namespace Nop.Plugin.Widgets.Jotform.Controllers;
+
+[Area(AreaNames.ADMIN)]
+[AuthorizeAdmin]
+[AutoValidateAntiforgeryToken]
+public class JotformController : BasePluginController
 {
-    [Area(AreaNames.Admin)]
-    [AuthorizeAdmin]
-    [AutoValidateAntiforgeryToken]
-    public class JotformController : BasePluginController
+    #region Fields
+
+    private readonly ILocalizationService _localizationService;
+    private readonly INotificationService _notificationService;
+    private readonly IPermissionService _permissionService;
+    private readonly ISettingService _settingService;
+    private readonly IStoreContext _storeContext;
+
+    #endregion
+
+    #region Ctor
+
+    public JotformController(ILocalizationService localizationService,
+        INotificationService notificationService,
+        IPermissionService permissionService,
+        ISettingService settingService,
+        IStoreContext storeContext)
     {
-        #region Fields
-
-        private readonly ILocalizationService _localizationService;
-        private readonly INotificationService _notificationService;
-        private readonly IPermissionService _permissionService;
-        private readonly ISettingService _settingService;
-        private readonly IStoreContext _storeContext;
-
-        #endregion
-
-        #region Ctor
-
-        public JotformController(ILocalizationService localizationService,
-            INotificationService notificationService,
-            IPermissionService permissionService,
-            ISettingService settingService,
-            IStoreContext storeContext)
-        {
-            _localizationService = localizationService;
-            _notificationService = notificationService;
-            _permissionService = permissionService;
-            _settingService = settingService;
-            _storeContext = storeContext;
-        }
-
-        #endregion
-
-        #region Methods
-
-        public async Task<IActionResult> Configure()
-        {
-            if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
-                return AccessDeniedView();
-
-            //load settings for a chosen store scope
-            var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
-            var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
-
-            var model = new ConfigurationModel
-            {
-                Enabled = jotformSettings.Enabled,
-                EmbedCode = jotformSettings.EmbedCode
-            };
-
-            if (store > 0)
-            {
-                model.Enabled_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.Enabled, store);
-                model.EmbedCode_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.EmbedCode, store);
-            }
-
-            return View("~/Plugins/Widgets.Jotform/Views/Configure.cshtml", model);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Configure(ConfigurationModel model)
-        {
-            if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
-                return AccessDeniedView();
-
-            if (!ModelState.IsValid)
-                return await Configure();
-
-            var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
-            var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
-            jotformSettings.EmbedCode = model.EmbedCode;
-            jotformSettings.Enabled = model.Enabled;
-
-            await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.Enabled, model.Enabled_OverrideForStore, store, false);
-            await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.EmbedCode, model.EmbedCode_OverrideForStore, store, false);
-            await _settingService.ClearCacheAsync();
-
-            _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Plugins.Saved"));
-
-            return await Configure();
-        }
-
-        #endregion
+        _localizationService = localizationService;
+        _notificationService = notificationService;
+        _permissionService = permissionService;
+        _settingService = settingService;
+        _storeContext = storeContext;
     }
+
+    #endregion
+
+    #region Methods
+
+    public async Task<IActionResult> Configure()
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
+            return AccessDeniedView();
+
+        //load settings for a chosen store scope
+        var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
+        var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
+
+        var model = new ConfigurationModel
+        {
+            Enabled = jotformSettings.Enabled,
+            EmbedCode = jotformSettings.EmbedCode
+        };
+
+        if (store > 0)
+        {
+            model.Enabled_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.Enabled, store);
+            model.EmbedCode_OverrideForStore = await _settingService.SettingExistsAsync(jotformSettings, x => x.EmbedCode, store);
+        }
+
+        return View("~/Plugins/Widgets.Jotform/Views/Configure.cshtml", model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Configure(ConfigurationModel model)
+    {
+        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
+            return AccessDeniedView();
+
+        if (!ModelState.IsValid)
+            return await Configure();
+
+        var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
+        var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
+        jotformSettings.EmbedCode = model.EmbedCode;
+        jotformSettings.Enabled = model.Enabled;
+
+        await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.Enabled, model.Enabled_OverrideForStore, store, false);
+        await _settingService.SaveSettingOverridablePerStoreAsync(jotformSettings, x => x.EmbedCode, model.EmbedCode_OverrideForStore, store, false);
+        await _settingService.ClearCacheAsync();
+
+        _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Plugins.Saved"));
+
+        return await Configure();
+    }
+
+    #endregion
 }
