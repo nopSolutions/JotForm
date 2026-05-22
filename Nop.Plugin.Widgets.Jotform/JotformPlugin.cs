@@ -1,5 +1,6 @@
 ﻿using Nop.Core;
 using Nop.Core.Domain.Cms;
+using Nop.Plugin.Widgets.Jotform.Components;
 using Nop.Services.Cms;
 using Nop.Services.Configuration;
 using Nop.Services.Localization;
@@ -56,9 +57,9 @@ namespace Nop.Plugin.Widgets.Jotform
         /// </summary>
         /// <param name="widgetZone">Name of the widget zone</param>
         /// <returns>View component name</returns>
-        public string GetWidgetViewComponentName(string widgetZone)
+        public Type GetWidgetViewComponent(string widgetZone)
         {
-            return "WidgetJotform";
+            return typeof(WidgetJotformViewComponent);
         }
 
         /// <summary>
@@ -68,7 +69,7 @@ namespace Nop.Plugin.Widgets.Jotform
         {
             return _webHelper.GetStoreLocation() + "Admin/Jotform/Configure";
         }
-        
+
         /// <summary>
         /// Install plugin
         /// </summary>

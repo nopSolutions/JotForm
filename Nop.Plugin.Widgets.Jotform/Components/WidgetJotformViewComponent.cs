@@ -8,7 +8,6 @@ namespace Nop.Plugin.Widgets.Jotform.Components
     /// <summary>
     /// Represents the view component to display Jotform AI agent chatbot button
     /// </summary>
-    [ViewComponent(Name = "WidgetJotform")]
     public class WidgetJotformViewComponent : NopViewComponent
     {
         #region Fields
