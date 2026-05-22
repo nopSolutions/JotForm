@@ -20,7 +20,6 @@ public class JotformController : BasePluginController
 
     private readonly ILocalizationService _localizationService;
     private readonly INotificationService _notificationService;
-    private readonly IPermissionService _permissionService;
     private readonly ISettingService _settingService;
     private readonly IStoreContext _storeContext;
 
@@ -30,13 +29,11 @@ public class JotformController : BasePluginController
 
     public JotformController(ILocalizationService localizationService,
         INotificationService notificationService,
-        IPermissionService permissionService,
         ISettingService settingService,
         IStoreContext storeContext)
     {
         _localizationService = localizationService;
         _notificationService = notificationService;
-        _permissionService = permissionService;
         _settingService = settingService;
         _storeContext = storeContext;
     }
@@ -45,11 +42,9 @@ public class JotformController : BasePluginController
 
     #region Methods
 
+    [CheckPermission(StandardPermission.Configuration.MANAGE_WIDGETS)]
     public async Task<IActionResult> Configure()
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
-            return AccessDeniedView();
-
         //load settings for a chosen store scope
         var store = await _storeContext.GetActiveStoreScopeConfigurationAsync();
         var jotformSettings = await _settingService.LoadSettingAsync<JotformSettings>(store);
@@ -70,11 +65,9 @@ public class JotformController : BasePluginController
     }
 
     [HttpPost]
+    [CheckPermission(StandardPermission.Configuration.MANAGE_WIDGETS)]
     public async Task<IActionResult> Configure(ConfigurationModel model)
     {
-        if (!await _permissionService.AuthorizeAsync(StandardPermissionProvider.ManageWidgets))
-            return AccessDeniedView();
-
         if (!ModelState.IsValid)
             return await Configure();
 
