@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Nop.Core;
+﻿using Nop.Core;
 using Nop.Core.Domain.Cms;
 using Nop.Services.Cms;
 using Nop.Services.Configuration;
@@ -89,7 +87,7 @@ namespace Nop.Plugin.Widgets.Jotform
                 await _settingService.SaveSettingAsync(_widgetSettings);
             }
 
-            await _localizationService.AddLocaleResourceAsync(new Dictionary<string, string>
+            await _localizationService.AddOrUpdateLocaleResourceAsync(new Dictionary<string, string>
             {
                 ["Plugins.Widgets.Jotform.Enabled"] = "Enabled",
                 ["Plugins.Widgets.Jotform.Enabled.Hint"] = "Check to enable Jotform AI chatbot functionality",
@@ -134,7 +132,7 @@ namespace Nop.Plugin.Widgets.Jotform
         /// Gets a value indicating whether to hide this plugin on the widget list page in the admin area
         /// </summary>
         public bool HideInWidgetList => false;
-        
+
         #endregion
     }
 }

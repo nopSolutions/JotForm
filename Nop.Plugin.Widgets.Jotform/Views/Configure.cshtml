@@ -6,21 +6,6 @@
 
 @await Component.InvokeAsync("StoreScopeConfiguration")
 
-<script>
-    $(document).ready(function () {
-        $("#@Html.IdFor(model => model.Enabled)").click(toggleEnabled);
-        toggleEnabled();
-    });
-    
-    function toggleEnabled() {
-        if ($('#@Html.IdFor(model => model.Enabled)').is(':checked')) {
-            $('#pnlScript').show();
-        }
-        else {
-            $('#pnlScript').hide();
-        }
-    }
-</script>
 <form asp-controller="Jotform" asp-action="Configure" method="post">
     <section class="content">
         <div class="container-fluid">
@@ -40,7 +25,7 @@
                         </div>
                     </div>
                     <nop-nested-setting asp-for="Enabled">
-                        <div class="form-group row" id="pnlScript">
+                        <div class="form-group row">
                             <div class="col-md-3">
                                 <nop-override-store-checkbox asp-for="@Model.EmbedCode_OverrideForStore" asp-input="@Model.EmbedCode" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
                                 <nop-label asp-for="EmbedCode" />
